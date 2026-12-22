@@ -8,7 +8,8 @@
 
     // Configuration
     const CONFIG = {
-        targetDate: new Date('2061-07-28T00:00:00Z'),
+        // Perihelion time from NASA/JPL Horizons (1P/Halley), rounded to the minute
+        targetDate: new Date('2061-07-28T17:16:00Z'),
         updateInterval: 1000,
         language: document.documentElement.lang || 'en'
     };
@@ -47,13 +48,19 @@
         return (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || TRANSLATIONS['en'][key];
     }
 
-    // Calculate time difference
-    function calculateTimeDifference() {
-        const now = new Date().getTime();
-        const target = CONFIG.targetDate.getTime();
-        const difference = target - now;
+    // Same date and time as the target, a given number of years earlier (UTC)
+    function yearsBeforeTarget(years) {
+        const date = new Date(CONFIG.targetDate.getTime());
+        date.setUTCFullYear(date.getUTCFullYear() - years);
+        return date.getTime();
+    }
 
-        if (difference <= 0) {
+    // Calculate time difference, counting whole calendar years first
+    function calculateTimeDifference() {
+        const now = Date.now();
+        const target = CONFIG.targetDate.getTime();
+
+        if (now >= target) {
             return {
                 years: 0,
                 days: 0,
@@ -64,15 +71,18 @@
             };
         }
 
-        const seconds = Math.floor(difference / 1000);
+        let years = CONFIG.targetDate.getUTCFullYear() - new Date(now).getUTCFullYear();
+        if (yearsBeforeTarget(years) < now) {
+            years--;
+        }
+
+        const seconds = Math.floor((yearsBeforeTarget(years) - now) / 1000);
         const minutes = Math.floor(seconds / 60);
         const hours = Math.floor(minutes / 60);
-        const days = Math.floor(hours / 24);
-        const years = Math.floor(days / 365.25);
 
         return {
             years: years,
-            days: Math.floor(days % 365.25),
+            days: Math.floor(hours / 24),
             hours: hours % 24,
             minutes: minutes % 60,
             seconds: seconds % 60,
@@ -183,11 +193,6 @@
                 clearInterval(intervalId);
             }
         }, CONFIG.updateInterval);
-
-        // Clean up on page unload
-        window.addEventListener('beforeunload', () => {
-            clearInterval(intervalId);
-        });
     }
 
     // Public API

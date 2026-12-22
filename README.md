@@ -1,28 +1,40 @@
-# Halley's Comet Countdown
+# The Halley Project
 
-This website provides a **real-time countdown** to the **next perihelion** (closest approach) of **Halley's Comet** on **July 28, 2061**. The countdown updates every second and shows the **time remaining** in **years, days, hours, minutes, and seconds**.
+Website about **Halley's Comet**, with a live countdown to its next perihelion (closest approach to the Sun) on **July 28, 2061**.
 
-## Features
+Live at [thehalleyproject.org](https://thehalleyproject.org), in English and Brazilian Portuguese.
 
-- **Countdown Timer**: Tracks the time remaining until Halley's Comet returns in 2061.
-- **Real-Time Updates**: The countdown updates every second to give the most accurate time remaining.
-- **Simple Design**: A clean and minimal design using the **Times New Roman** font, resembling scientific documentation.
+## Pages
+
+- **Home**: live countdown in years, days, hours, minutes and seconds.
+- **History**: records of the comet from 240 BCE to 1986.
+- **Observation**: when, where and how to see it in 2061.
+- **About**: the project's mission and roadmap.
+
+The Portuguese version of each page is in `pt-br/`.
 
 ## How It Works
 
-The website uses JavaScript to calculate the **time difference** between the current date and the target date (July 28, 2061). It updates the **countdown timer** on the page to show the number of **years, days, hours, minutes, and seconds** remaining until Halley's Comet returns.
+The site is static: plain HTML, CSS and JavaScript, with no build step or dependencies to install. GitHub Pages publishes the `main` branch.
 
-## Usage
+- `js/countdown.js`: the countdown. The target is 2061-07-28 17:16 UTC, the perihelion time given by [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/).
+- `js/stars.js`: the animated star background.
+- `css/style.css`: styles for all pages.
 
-Once you open the site in your browser, you will see the **countdown timer** showing the time remaining until the **next perihelion** of Halley's Comet, which is expected on **July 28, 2061**.
+## Running Locally
 
----
+Pages use absolute paths, so open them through a local server instead of double-clicking the files:
 
-### For Further Enhancements
+```
+python -m http.server 8000
+```
 
-- Add more detailed information about Halley’s Comet, such as its history and previous appearances.
-- Include a **visualization** of Halley’s Comet's trajectory in the sky using **Three.js** or other JavaScript libraries.
-- **Countdown theme** could be customized to reflect Halley’s comet's significance (e.g., with comet images or animations).
+Then visit <http://localhost:8000>.
+
+## Ideas for the Future
+
+- Interactive 3D view of the comet's orbit, showing where it is today.
+- Timeline of its historical appearances.
 
 ## License
 
