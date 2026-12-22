@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halley's Comet Orbit in 3D: Where It Is Now | The Halley Project</title>
+    <meta name="description" content="See where Halley's Comet is today in an interactive 3D view of the solar system, and follow it until its return in 2061.">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Halley's Comet Orbit in 3D: Where It Is Now">
+    <meta property="og:description" content="See where Halley's Comet is today in an interactive 3D view of the solar system, and follow it until its return in 2061.">
+    <meta property="og:image" content="https://thehalleyproject.org/images/halley.jpg">
+    <meta property="og:url" content="https://thehalleyproject.org/orbit.html">
+    <meta property="og:type" content="website">
+
+    <!-- Language alternates -->
+    <link rel="alternate" hreflang="en" href="https://thehalleyproject.org/orbit.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://thehalleyproject.org/pt-br/orbit.html">
+    <link rel="alternate" hreflang="x-default" href="https://thehalleyproject.org/orbit.html">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/orbit.css">
+    <link rel="modulepreload" href="/js/halley-ephemeris.js">
+    <link rel="modulepreload" href="/js/vendor/three.min.js">
+    
+    <!-- Favicons -->
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    
+    <!-- Theme -->
+    <meta name="theme-color" content="#0a0e27">
+</head>
+<body class="orbit-page">
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="/" class="nav-logo">The Halley Project</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/about.html">About</a>
+                <a href="/articles/history.html">History</a>
+                <a href="/articles/observation.html">Observation</a>
+                <a href="/orbit.html" class="active">Orbit</a>
+                <a href="/pt-br/orbit.html" class="lang-switch">
+                    <img src="/images/br.png" alt="Portuguese" class="lang-flag">
+                    <span>Português</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="orbit" aria-label="Halley's Comet orbit">
+            <div class="orbit-view">
+                <div class="orbit-stage" id="orbit-stage">
+                    <div class="orbit-labels" id="orbit-labels" aria-hidden="true"></div>
+                    <p class="orbit-message" id="orbit-error" hidden>This browser could not start the 3D view. The date and distances still work: move along the curve below.</p>
+                    <p class="orbit-message" id="orbit-load-error" hidden>The page could not finish loading. Check your connection and reload.</p>
+                    <noscript><p class="orbit-message">The 3D view needs JavaScript. Turn it on in your browser and reload the page.</p></noscript>
+                </div>
+
+                <div class="orbit-heading">
+                    <h1>Halley's Comet orbit</h1>
+                    <div class="orbit-readout" id="orbit-readout" hidden>
+                        <p class="orbit-date" id="orbit-date"></p>
+                        <p class="orbit-status" id="orbit-status"></p>
+                        <dl class="orbit-facts">
+                            <div><dt>Distance from the Sun</dt><dd><span id="orbit-sun"></span> <small id="orbit-sun-km"></small></dd></div>
+                            <div><dt>Distance from Earth</dt><dd><span id="orbit-earth"></span> <small id="orbit-earth-km"></small></dd></div>
+                            <div><dt>Speed</dt><dd id="orbit-speed"></dd></div>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="orbit-views" role="group" aria-label="View" hidden>
+                    <button type="button" data-view="whole" aria-pressed="true">Whole orbit</button>
+                    <button type="button" data-view="inner" aria-pressed="false">Inner planets</button>
+                    <button type="button" data-view="comet" aria-pressed="false">Beside the comet</button>
+                </div>
+            </div>
+
+            <p class="sr-only" id="orbit-live" role="status"></p>
+
+            <div class="orbit-panel" id="orbit-panel" hidden>
+                <div class="orbit-timeline">
+                    <canvas id="orbit-curve" aria-hidden="true"></canvas>
+                    <label for="orbit-range">Distance from the Sun over time</label>
+                    <input type="range" id="orbit-range" min="0" max="28000" step="1">
+                </div>
+                <div class="orbit-controls">
+                    <button type="button" class="orbit-play" id="orbit-play"><span id="orbit-play-text">Play</span></button>
+                    <button type="button" id="orbit-today">Today</button>
+                    <button type="button" id="orbit-2061">Watch the 2061 return</button>
+                    <fieldset class="orbit-rates">
+                        <legend>Playback speed</legend>
+                        <label><input type="radio" name="orbit-rate" value="7"><span>1 week/s</span></label>
+                        <label><input type="radio" name="orbit-rate" value="91"><span>3 months/s</span></label>
+                        <label><input type="radio" name="orbit-rate" value="730" checked><span>2 years/s</span></label>
+                    </fieldset>
+                </div>
+            </div>
+        </section>
+
+        <article class="orbit-notes">
+        <h2>How to read this view</h2>
+        <p>Drag to rotate and scroll or pinch to zoom. The bright line is the path Halley has covered since 1985, and the faint line is what lies ahead. The curve under the scene is its distance from the Sun over time, so you can drag along it to any date.</p>
+        <h2>Why it spends so long far away</h2>
+        <p>Halley's orbit is a long, narrow ellipse. The comet races past the Sun at about 55 km/s and slows to less than 1 km/s at the far end, beyond Neptune, where it turned back in December 2023. It also travels in the opposite direction to the planets: the glow behind each planet shows which way it is moving. The thin vertical line shows how far it is above or below the plane of Earth's orbit.</p>
+        <h2>What is to scale</h2>
+        <p>Positions and orbits are to scale. The Sun, the planets and the comet are drawn much larger than they are, because at this scale they would be invisible. The tail is an illustration: it only appears when the comet is close enough to the Sun for its ice to vaporize.</p>
+        <h2>Where the data comes from</h2>
+        <p>Halley's positions come from <a href="https://ssd.jpl.nasa.gov/horizons/">NASA/JPL Horizons</a>. The planets use JPL's <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">approximate orbital elements</a>. To see the comet for yourself, read <a href="/articles/observation.html">how to observe it in 2061</a>.</p>
+        </article>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 The Halley Project • Your definitive source for Halley's Comet information</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script type="module" src="/js/orbit.js" onerror="document.getElementById('orbit-load-error').hidden = false"></script>
+    <script nomodule>document.getElementById('orbit-load-error').hidden = false;</script>
+</body>
+</html>

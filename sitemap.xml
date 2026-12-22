@@ -82,4 +82,24 @@
     <priority>0.9</priority>
 </url>
 
+<!-- 3D orbit (English) -->
+<url>
+    <loc>https://thehalleyproject.org/orbit.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thehalleyproject.org/orbit.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://thehalleyproject.org/pt-br/orbit.html"/>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+</url>
+
+<!-- 3D orbit (Portuguese) -->
+<url>
+    <loc>https://thehalleyproject.org/pt-br/orbit.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thehalleyproject.org/orbit.html"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://thehalleyproject.org/pt-br/orbit.html"/>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+</url>
+
 </urlset>

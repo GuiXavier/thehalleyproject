@@ -1,0 +1,454 @@
+/* The Halley Project - 3D orbit page */
+
+.orbit-page {
+    background: #0a0e27;
+}
+
+.orbit {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 4.8rem);
+    height: calc(100svh - 4.8rem);
+    min-height: 34rem;
+}
+
+.orbit-view {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+}
+
+.orbit-stage {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.orbit-stage canvas {
+    display: block;
+    cursor: grab;
+    touch-action: none;
+}
+
+.orbit-stage canvas {
+    -webkit-mask-image: linear-gradient(to top, transparent, #000 2.5rem);
+    mask-image: linear-gradient(to top, transparent, #000 2.5rem);
+}
+
+.orbit-stage canvas:active {
+    cursor: grabbing;
+}
+
+.orbit-labels {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.orbit-labels span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    color: #b6c2d3;
+    text-shadow: 0 0 4px #0a0e27, 0 0 8px #0a0e27;
+    visibility: hidden;
+}
+
+.orbit-labels .is-comet {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #a5f3fc;
+}
+
+.orbit-labels .is-sun {
+    color: #fde3b0;
+}
+
+/* Text over the scene lets drags through to the camera */
+.orbit-heading {
+    position: absolute;
+    top: 1.75rem;
+    left: 2rem;
+    width: 22rem;
+    pointer-events: none;
+    text-shadow: 0 0 10px #0a0e27, 0 0 3px #0a0e27;
+}
+
+.orbit-heading h1 {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.orbit-date {
+    font-size: 1.875rem;
+    font-weight: 300;
+    white-space: nowrap;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.orbit-status {
+    margin-top: 0.25rem;
+    min-height: 3.2em;
+    color: #c5d0de;
+}
+
+.orbit-facts {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.orbit-facts dt {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+}
+
+.orbit-facts dd {
+    font-size: 1.125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+}
+
+.orbit-facts small {
+    margin-left: 0.4rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+.orbit-views {
+    position: absolute;
+    top: 1.75rem;
+    right: 2rem;
+    display: flex;
+    gap: 0.25rem;
+}
+
+.orbit button {
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    color: #c5d0de;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.orbit button:hover {
+    color: var(--text-primary);
+    border-color: #67e8f9;
+}
+
+.orbit button[aria-pressed="true"] {
+    color: #0a0e27;
+    background: #a5f3fc;
+    border-color: #a5f3fc;
+}
+
+.orbit button:focus-visible,
+.orbit-rates input:focus-visible + span {
+    outline: 2px solid #67e8f9;
+    outline-offset: 2px;
+}
+
+.orbit .orbit-play {
+    min-width: 7.5rem;
+    color: #0a0e27;
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+}
+
+.orbit .orbit-play:hover {
+    color: #0a0e27;
+    background: #a5f3fc;
+}
+
+.orbit-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(24rem, 80%);
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #c5d0de;
+}
+
+/* Timeline */
+.orbit-panel {
+    padding: 0 2rem 1rem;
+    background: linear-gradient(to bottom, rgba(10, 14, 39, 0), #0a0e27 1.5rem);
+}
+
+.orbit-views[hidden],
+.orbit-panel[hidden],
+.orbit-readout[hidden],
+.orbit-message[hidden] {
+    display: none;
+}
+
+.orbit-timeline {
+    position: relative;
+    height: 7rem;
+}
+
+.orbit-timeline canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.orbit-timeline label {
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    transform: translate(-50%, -50%);
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+/* The real slider is invisible: the dot on the curve is its thumb */
+.orbit-timeline input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.orbit-timeline input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 44px;
+    height: 7rem;
+}
+
+.orbit-timeline input::-moz-range-thumb {
+    width: 44px;
+    height: 7rem;
+    border: 0;
+}
+
+.orbit-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.orbit-rates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+    border: 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+.orbit-rates legend {
+    float: left;
+    padding-right: 0.5rem;
+}
+
+.orbit-rates label {
+    position: relative;
+    cursor: pointer;
+}
+
+.orbit-rates input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.orbit-rates span {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--radius-full);
+}
+
+.orbit-rates input:checked + span {
+    color: var(--text-primary);
+    background: rgba(148, 163, 184, 0.2);
+}
+
+/* Notes below the scene */
+.orbit-notes {
+    position: relative;
+    z-index: 10;
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+}
+
+.orbit-notes h2 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.25rem;
+}
+
+.orbit-notes h2:first-child {
+    margin-top: 0;
+}
+
+.orbit-notes p {
+    color: #b6c2d3;
+    line-height: 1.75;
+}
+
+.orbit-notes a {
+    color: #67e8f9;
+}
+
+/* Without the 3D view, its message needs little room */
+.is-flat .orbit-labels {
+    display: none;
+}
+
+@media (max-width: 768px), (max-height: 540px) {
+    .orbit {
+        height: auto;
+        min-height: 0;
+    }
+
+    /* The scene stays on screen while the controls scroll under it */
+    .orbit-page nav {
+        position: static;
+    }
+
+    .orbit-view {
+        display: contents;
+    }
+
+    .orbit-stage {
+        position: sticky;
+        inset: 0 auto auto;
+        z-index: 2;
+        width: 100%;
+        flex: none;
+        height: 46vh;
+        height: 46svh;
+        min-height: 16rem;
+        background: #0a0e27;
+    }
+
+    .orbit-heading {
+        position: static;
+        width: auto;
+        padding: 1rem 1.25rem 0;
+    }
+
+    .orbit-date {
+        font-size: 1.625rem;
+    }
+
+    .orbit-status {
+        min-height: 3.2em;
+        font-size: 0.9375rem;
+    }
+
+    .orbit-facts {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+    }
+
+    .orbit-facts dt {
+        font-size: 0.75rem;
+    }
+
+    .orbit-facts dd {
+        font-size: 0.9375rem;
+    }
+
+    .orbit-facts small {
+        display: block;
+        margin-left: 0;
+        font-size: 0.75rem;
+    }
+
+    .orbit-views {
+        position: static;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 0.75rem 1.25rem 0;
+    }
+
+    .orbit-panel {
+        padding: 0 1.25rem 1rem;
+        background: none;
+    }
+
+    .orbit-rates {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .orbit-notes {
+        padding: 2.5rem 1.25rem;
+    }
+
+    /* Keep focused controls clear of the fixed scene */
+    .orbit button,
+    .orbit input,
+    .orbit-notes a {
+        scroll-margin-top: calc(max(46vh, 16rem) + 1rem);
+    }
+
+    .is-flat .orbit-stage {
+        position: relative;
+        height: 9rem;
+        min-height: 0;
+    }
+}
+
+/* Phones held sideways: scene on the left, controls scroll on the right */
+@media (min-width: 560px) and (max-height: 540px) {
+    .orbit {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(17rem, 42%);
+        grid-template-rows: auto auto 1fr;
+    }
+
+    .orbit-stage {
+        grid-row: 1 / 4;
+        height: 100vh;
+        height: 100svh;
+    }
+
+    .orbit-heading,
+    .orbit-views,
+    .orbit-panel {
+        grid-column: 2;
+    }
+
+    .orbit button,
+    .orbit input,
+    .orbit-notes a {
+        scroll-margin-top: 1rem;
+    }
+}

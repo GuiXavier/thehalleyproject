@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Órbita do Cometa Halley em 3D: Onde Ele Está Agora | The Halley Project</title>
+    <meta name="description" content="Veja onde o Cometa Halley está hoje em uma visão 3D interativa do Sistema Solar e acompanhe o caminho dele até o retorno em 2061.">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="Órbita do Cometa Halley em 3D: Onde Ele Está Agora">
+    <meta property="og:description" content="Veja onde o Cometa Halley está hoje em uma visão 3D interativa do Sistema Solar e acompanhe o caminho dele até o retorno em 2061.">
+    <meta property="og:image" content="https://thehalleyproject.org/images/halley.jpg">
+    <meta property="og:url" content="https://thehalleyproject.org/pt-br/orbit.html">
+    <meta property="og:type" content="website">
+
+    <!-- Language alternates -->
+    <link rel="alternate" hreflang="en" href="https://thehalleyproject.org/orbit.html">
+    <link rel="alternate" hreflang="pt-BR" href="https://thehalleyproject.org/pt-br/orbit.html">
+    <link rel="alternate" hreflang="x-default" href="https://thehalleyproject.org/orbit.html">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/orbit.css">
+    <link rel="modulepreload" href="/js/halley-ephemeris.js">
+    <link rel="modulepreload" href="/js/vendor/three.min.js">
+    
+    <!-- Favicons -->
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    
+    <!-- Theme -->
+    <meta name="theme-color" content="#0a0e27">
+</head>
+<body class="orbit-page">
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="/pt-br/" class="nav-logo">The Halley Project</a>
+            <div class="nav-links">
+                <a href="/pt-br/">Início</a>
+                <a href="/pt-br/about.html">Sobre</a>
+                <a href="/pt-br/articles/history.html">História</a>
+                <a href="/pt-br/articles/observation.html">Observação</a>
+                <a href="/pt-br/orbit.html" class="active">Órbita</a>
+                <a href="/orbit.html" class="lang-switch">
+                    <img src="/images/gb.png" alt="English" class="lang-flag">
+                    <span>English</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section class="orbit" aria-label="Órbita do Cometa Halley">
+            <div class="orbit-view">
+                <div class="orbit-stage" id="orbit-stage">
+                    <div class="orbit-labels" id="orbit-labels" aria-hidden="true"></div>
+                    <p class="orbit-message" id="orbit-error" hidden>Este navegador não conseguiu iniciar a visão 3D. A data e as distâncias continuam funcionando: mova-se pela curva abaixo.</p>
+                    <p class="orbit-message" id="orbit-load-error" hidden>A página não terminou de carregar. Verifique sua conexão e recarregue.</p>
+                    <noscript><p class="orbit-message">A visão 3D precisa de JavaScript. Ative-o no navegador e recarregue a página.</p></noscript>
+                </div>
+
+                <div class="orbit-heading">
+                    <h1>Órbita do Cometa Halley</h1>
+                    <div class="orbit-readout" id="orbit-readout" hidden>
+                        <p class="orbit-date" id="orbit-date"></p>
+                        <p class="orbit-status" id="orbit-status"></p>
+                        <dl class="orbit-facts">
+                            <div><dt>Distância do Sol</dt><dd><span id="orbit-sun"></span> <small id="orbit-sun-km"></small></dd></div>
+                            <div><dt>Distância da Terra</dt><dd><span id="orbit-earth"></span> <small id="orbit-earth-km"></small></dd></div>
+                            <div><dt>Velocidade</dt><dd id="orbit-speed"></dd></div>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="orbit-views" role="group" aria-label="Visão" hidden>
+                    <button type="button" data-view="whole" aria-pressed="true">Órbita inteira</button>
+                    <button type="button" data-view="inner" aria-pressed="false">Planetas internos</button>
+                    <button type="button" data-view="comet" aria-pressed="false">Ao lado do cometa</button>
+                </div>
+            </div>
+
+            <p class="sr-only" id="orbit-live" role="status"></p>
+
+            <div class="orbit-panel" id="orbit-panel" hidden>
+                <div class="orbit-timeline">
+                    <canvas id="orbit-curve" aria-hidden="true"></canvas>
+                    <label for="orbit-range">Distância do Sol ao longo do tempo</label>
+                    <input type="range" id="orbit-range" min="0" max="28000" step="1">
+                </div>
+                <div class="orbit-controls">
+                    <button type="button" class="orbit-play" id="orbit-play"><span id="orbit-play-text">Reproduzir</span></button>
+                    <button type="button" id="orbit-today">Hoje</button>
+                    <button type="button" id="orbit-2061">Ver o retorno de 2061</button>
+                    <fieldset class="orbit-rates">
+                        <legend>Ritmo</legend>
+                        <label><input type="radio" name="orbit-rate" value="7"><span>1 semana/s</span></label>
+                        <label><input type="radio" name="orbit-rate" value="91"><span>3 meses/s</span></label>
+                        <label><input type="radio" name="orbit-rate" value="730" checked><span>2 anos/s</span></label>
+                    </fieldset>
+                </div>
+            </div>
+        </section>
+
+        <article class="orbit-notes">
+        <h2>Como ler esta visão</h2>
+        <p>Arraste para girar e use a roda do mouse ou dois dedos para aproximar. A linha brilhante é o caminho que o Halley percorreu desde 1985, e a linha fraca é o que vem pela frente. A curva abaixo da cena mostra a distância dele ao Sol ao longo do tempo: arraste sobre ela para ir a qualquer data.</p>
+        <h2>Por que ele passa tanto tempo longe</h2>
+        <p>A órbita do Halley é uma elipse longa e estreita. O cometa passa pelo Sol a cerca de 55 km/s e desacelera para menos de 1 km/s na outra ponta, além de Netuno, onde fez a volta em dezembro de 2023. Ele também viaja no sentido contrário ao dos planetas: o rastro luminoso atrás de cada um mostra para onde ele vai. A linha vertical fina mostra o quanto ele está acima ou abaixo do plano da órbita da Terra.</p>
+        <h2>O que está em escala</h2>
+        <p>As posições e as órbitas estão em escala. O Sol, os planetas e o cometa aparecem muito maiores do que são, porque nesta escala seriam invisíveis. A cauda é uma ilustração: ela só surge quando o cometa chega perto o bastante do Sol para o gelo virar vapor.</p>
+        <h2>De onde vêm os dados</h2>
+        <p>As posições do Halley vêm do <a href="https://ssd.jpl.nasa.gov/horizons/">Horizons, da NASA/JPL</a>. Os planetas usam os <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">elementos orbitais aproximados</a> do JPL. Para ver o cometa com os próprios olhos, leia <a href="/pt-br/articles/observation.html">como observá-lo em 2061</a>.</p>
+        </article>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 The Halley Project • Sua fonte definitiva de informações sobre o Cometa Halley</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script type="module" src="/js/orbit.js" onerror="document.getElementById('orbit-load-error').hidden = false"></script>
+    <script nomodule>document.getElementById('orbit-load-error').hidden = false;</script>
+</body>
+</html>

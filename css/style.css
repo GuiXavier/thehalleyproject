@@ -485,6 +485,12 @@ footer a:hover {
 }
 
 /* ========== Responsive Design ========== */
+@media (max-width: 960px) {
+    .nav-links {
+        gap: var(--spacing-sm);
+    }
+}
+
 @media (max-width: 768px) {
     .nav-container {
         flex-direction: column;
