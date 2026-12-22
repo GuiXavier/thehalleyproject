@@ -4,6 +4,7 @@
  * World units are astronomical units (AU). Ecliptic (x, y, z) maps to scene (x, z, -y).
  */
 import { EPOCH_JD, SAMPLES } from './halley-ephemeris.js';
+import { FIRST_JD as ORBITS_FIRST_JD, STEP_DAYS, ORBITS } from './planet-ephemeris.js';
 
 // Loaded separately so that dates and distances still work if the 3D library cannot load
 const three = await import('./vendor/three.min.js').catch(error => {
@@ -92,44 +93,80 @@ function halleyState(jd) {
     return { p, v };
 }
 
-// JPL approximate elements for the planets (E. M. Standish, 1800-2050), then rates per century:
-// a (AU), e, inclination, mean longitude, longitude of perihelion, ascending node (degrees)
+// a: average distance from the Sun (AU), used only for the status text and to hide crowded planets.
+// Positions come from planet-ephemeris.js, in the same order.
 const PLANETS = [
-    { color: 0xa9a29a, px: 2.5, size: 0.012, el: [0.38709927, 0.20563593, 7.00497902, 252.2503235, 77.45779628, 48.33076593, 3.7e-7, 1.906e-5, -0.00594749, 149472.67411175, 0.16047689, -0.12534081] },
-    { color: 0xe6c98f, px: 3.5, size: 0.02, el: [0.72333566, 0.00677672, 3.39467605, 181.9790995, 131.60246718, 76.67984255, 3.9e-6, -4.107e-5, -7.889e-4, 58517.81538729, 0.00268329, -0.27769418] },
-    { color: 0x5b9bea, px: 4, size: 0.022, el: [1.00000261, 0.01671123, -1.531e-5, 100.46457166, 102.93768193, 0, 5.62e-6, -4.392e-5, -0.01294668, 35999.37244981, 0.32327364, 0] },
-    { color: 0xd6714a, px: 3, size: 0.016, el: [1.52371034, 0.0933941, 1.84969142, -4.55343205, -23.94362959, 49.55953891, 1.847e-5, 7.882e-5, -0.00813131, 19140.30268499, 0.44441088, -0.29257343] },
-    { color: 0xd9b48c, px: 6.5, size: 0.09, bands: ['#b98a62', '#e8d3b4', '#a8734d', '#f0dfc6', '#c79a72', '#e3c8a4', '#9c6c4a'], el: [5.202887, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909, -1.1607e-4, -1.3253e-4, -0.00183714, 3034.74612775, 0.21252668, 0.20469106] },
-    { color: 0xe3cf9f, px: 5.5, size: 0.075, ring: true, bands: ['#cdb685', '#ecdcb2', '#d8c08c', '#f1e4c2', '#c9ae78'], el: [9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448, -0.0012506, -5.0991e-4, 0.00193609, 1222.49362201, -0.41897216, -0.28867794] },
-    { color: 0x9fdbe0, px: 4.5, size: 0.05, el: [19.18916464, 0.04725744, 0.77263783, 313.23810451, 170.9542763, 74.01692503, -0.00196176, -4.397e-5, -0.00242939, 428.48202785, 0.40805281, 0.04240589] },
-    { color: 0x5f7fe8, px: 4.5, size: 0.05, el: [30.06992276, 0.00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574, 2.6291e-4, 5.105e-5, 3.5372e-4, 218.45945325, -0.32241464, -0.00508664] }
+    { color: 0xa9a29a, px: 2.5, size: 0.012, a: 0.387 },
+    { color: 0xe6c98f, px: 3.5, size: 0.02, a: 0.723 },
+    { color: 0x5b9bea, px: 4, size: 0.022, a: 1 },
+    { color: 0xd6714a, px: 3, size: 0.016, a: 1.524 },
+    { color: 0xd9b48c, px: 6.5, size: 0.09, bands: ['#b98a62', '#e8d3b4', '#a8734d', '#f0dfc6', '#c79a72', '#e3c8a4', '#9c6c4a'], a: 5.203 },
+    { color: 0xe3cf9f, px: 5.5, size: 0.075, ring: true, bands: ['#cdb685', '#ecdcb2', '#d8c08c', '#f1e4c2', '#c9ae78'], a: 9.54 },
+    { color: 0x9fdbe0, px: 4.5, size: 0.05, a: 19.19 },
+    { color: 0x5f7fe8, px: 4.5, size: 0.05, a: 30.07 }
 ];
 
-const elementsAt = (planet, jd) =>
-    planet.el.slice(0, 6).map((v, i) => v + planet.el[i + 6] * (jd - 2451545) / 36525);
-
-// Angle that places the planet on its ellipse (Kepler's equation, solved by Newton's method)
-function eccentricAnomaly(planet, jd) {
-    const [, e, , L, peri] = elementsAt(planet, jd);
-    const M = ((L - peri) % 360) * DEG;
-    let E = M + e * Math.sin(M);
-    for (let i = 0; i < 6; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
-    return E;
+// The orbit a planet follows on a date: cubic interpolation between the four nearest rows
+function planetOrbit(index, jd) {
+    const rows = ORBITS[index];
+    const t = (jd - ORBITS_FIRST_JD) / STEP_DAYS;
+    const i = clamp(Math.floor(t) - 1, 0, rows.length - 4);
+    const u = t - i;
+    const w0 = -(u - 1) * (u - 2) * (u - 3) / 6;
+    const w1 = u * (u - 2) * (u - 3) / 2;
+    const w2 = -u * (u - 1) * (u - 3) / 2;
+    const w3 = u * (u - 1) * (u - 2) / 6;
+    return rows[i].map((v, k) => w0 * v + w1 * rows[i + 1][k] + w2 * rows[i + 2][k] + w3 * rows[i + 3][k]);
 }
 
-function orbitPoint(planet, jd, E = eccentricAnomaly(planet, jd)) {
-    const [a, e, inc, , peri, node] = elementsAt(planet, jd);
-    const x = a * (Math.cos(E) - e);
-    const y = a * Math.sqrt(1 - e * e) * Math.sin(E);
-    const w = (peri - node) * DEG;
-    const cw = Math.cos(w), sw = Math.sin(w);
-    const cn = Math.cos(node * DEG), sn = Math.sin(node * DEG);
-    const ci = Math.cos(inc * DEG), si = Math.sin(inc * DEG);
+// Angle that places the planet on its orbit (Kepler's equation, solved by Newton's method)
+function orbitAngle([, h, k, , , L]) {
+    let F = L;
+    for (let i = 0; i < 6; i++) {
+        F -= (F + h * Math.cos(F) - k * Math.sin(F) - L) / (1 - h * Math.sin(F) - k * Math.cos(F));
+    }
+    return F;
+}
+
+function orbitPoint([a, h, k, p, q], F) {
+    const b = 1 / (1 + Math.sqrt(1 - h * h - k * k));
+    const cos = Math.cos(F), sin = Math.sin(F);
+    const x = a * ((1 - h * h * b) * cos + h * k * b * sin - k);
+    const y = a * ((1 - k * k * b) * sin + h * k * b * cos - h);
+    const tilt = 1 + p * p + q * q;
     return [
-        (cw * cn - sw * sn * ci) * x + (-sw * cn - cw * sn * ci) * y,
-        (cw * sn + sw * cn * ci) * x + (-sw * sn + cw * cn * ci) * y,
-        sw * si * x + cw * si * y
+        ((1 - p * p + q * q) * x + 2 * p * q * y) / tilt,
+        (2 * p * q * x + (1 + p * p - q * q) * y) / tilt,
+        2 * (q * y - p * x) / tilt
     ];
+}
+
+// The average orbit, used to draw a line that stays still. Orbits are measured from the Sun, which
+// Jupiter itself moves, so the outer planets' orbits sway on a cycle of about 12 years.
+const MEAN_ORBITS = ORBITS.map(rows => rows[0].map((_, k) => rows.reduce((sum, row) => sum + row[k], 0) / rows.length));
+
+// Angle at which an orbit passes the same longitude as point p
+function angleTowards(orbit, p) {
+    let F = Math.atan2(p[1], p[0]);
+    for (let i = 0; i < 8; i++) {
+        const o = orbitPoint(orbit, F);
+        F += Math.atan2(o[0] * p[1] - o[1] * p[0], o[0] * p[0] + o[1] * p[1]);
+    }
+    return F;
+}
+
+// Points behind a planet: they start exactly at it and settle onto its average orbit
+function trailPoints(index, position, angle, steps) {
+    const orbit = MEAN_ORBITS[index];
+    const F = angleTowards(orbit, position);
+    const start = orbitPoint(orbit, F);
+    return Array.from({ length: steps + 1 }, (_, i) =>
+        orbitPoint(orbit, F - angle * i / steps).map((v, k) => v + (position[k] - start[k]) * (1 - i / steps)));
+}
+
+function planetPosition(index, jd) {
+    const orbit = planetOrbit(index, jd);
+    return orbitPoint(orbit, orbitAngle(orbit));
 }
 
 const length = p => Math.hypot(p[0], p[1], p[2]);
@@ -174,7 +211,7 @@ const kmText = au => TEXT.km(kmFormat.format(au * AU_KM));
 function statusText(jd, r, radialVelocity) {
     if (Math.min(Math.abs(jd - PERIHELION_1986), Math.abs(jd - PERIHELION_2061)) < 2) return TEXT.perihelion;
     if (Math.abs(jd - APHELION_2023) < 60) return TEXT.aphelion;
-    const inner = PLANETS.findIndex(planet => r < planet.el[0]);
+    const inner = PLANETS.findIndex(planet => r < planet.a);
     const names = TEXT.planets;
     const where = inner === 0 ? TEXT.inside(names[0])
         : inner < 0 ? TEXT.beyond(names[names.length - 1])
@@ -428,20 +465,20 @@ function createScene() {
         return line;
     }
     const trailPoint = new Vector3();
-    function placeTrail({ data, trail }, jd, E) {
+    function placeTrail(trail, index, position) {
         // Each segment stores its start and end point, six numbers in a row
         const buffer = trail.geometry.attributes.instanceStart.data;
-        for (let i = 0; i <= TRAIL_STEPS; i++) {
-            toScene(orbitPoint(data, jd, E - TRAIL_ANGLE * i / TRAIL_STEPS), trailPoint);
+        trailPoints(index, position, TRAIL_ANGLE, TRAIL_STEPS).forEach((point, i) => {
+            toScene(point, trailPoint);
             if (i < TRAIL_STEPS) trailPoint.toArray(buffer.array, i * 6);
             if (i > 0) trailPoint.toArray(buffer.array, i * 6 - 3);
-        }
+        });
         buffer.needsUpdate = true;
     }
 
     // Planets
     const sphere = new SphereGeometry(1, 32, 16);
-    const planets = PLANETS.map(data => {
+    const planets = PLANETS.map((data, index) => {
         const mesh = new Mesh(sphere, new MeshStandardMaterial(
             data.bands ? { map: bandTexture(data.bands), roughness: 1 } : { color: data.color, roughness: 1 }));
         if (data.ring) {
@@ -450,7 +487,7 @@ function createScene() {
             mesh.add(ring);
         }
         const points = [];
-        for (let i = 0; i <= 256; i++) points.push(toScene(orbitPoint(data, 2461000, i / 256 * Math.PI * 2)));
+        for (let i = 0; i <= 512; i++) points.push(toScene(orbitPoint(MEAN_ORBITS[index], i / 512 * Math.PI * 2)));
         const orbit = new Line(new BufferGeometry().setFromPoints(points), new LineBasicMaterial({ color: data.color, transparent: true, opacity: 0.28, depthWrite: false }));
         const trail = makeTrail(data.color);
         scene.add(mesh, orbit, trail);
@@ -537,10 +574,10 @@ function createScene() {
         2 * Math.tan(camera.fov * DEG / 2) * camera.position.distanceTo(position) / height;
 
     function placeBodies(jd, comet) {
-        planets.forEach(planet => {
-            const E = eccentricAnomaly(planet.data, jd);
-            toScene(orbitPoint(planet.data, jd, E), planet.mesh.position);
-            placeTrail(planet, jd, E);
+        planets.forEach(({ mesh, trail }, index) => {
+            const position = planetPosition(index, jd);
+            toScene(position, mesh.position);
+            placeTrail(trail, index, position);
         });
         toScene(comet.p, cometPosition);
         core.position.copy(cometPosition);
@@ -576,9 +613,9 @@ function createScene() {
         planets.forEach(({ data, mesh, orbit, trail }) => {
             mesh.scale.setScalar(Math.max(data.size, data.px * unitsPerPixel(mesh.position)));
             // An orbit only a few pixels wide would just clutter the Sun
-            const visible = data.el[0] / sunPixel > 22;
+            const visible = data.a / sunPixel > 22;
             mesh.visible = visible;
-            mesh.userData.labelled = data.el[0] / sunPixel > 48;
+            mesh.userData.labelled = data.a / sunPixel > 48;
             orbit.visible = visible;
             trail.visible = visible;
         });
@@ -807,7 +844,7 @@ function frame(now) {
     if (timeChanged) {
         const comet = halleyState(state.jd);
         if (view3d) view3d.setTime(state.jd, comet, state.view === 'comet');
-        updateReadout(state.jd, comet, orbitPoint(PLANETS[2], state.jd));
+        updateReadout(state.jd, comet, planetPosition(2, state.jd));
     }
     const moving = view3d ? view3d.step(now) : false;
     if (timeChanged || redraw) drawCurve();

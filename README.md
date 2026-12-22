@@ -19,7 +19,7 @@ The Portuguese version of each page is in `pt-br/`.
 The site is static: plain HTML, CSS and JavaScript, with no build step or dependencies to install. GitHub Pages publishes the `main` branch.
 
 - `js/countdown.js`: the countdown. The target is 2061-07-28 17:16 UTC, the perihelion time given by [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/).
-- `js/orbit.js`: the 3D orbit page. Halley's positions are in `js/halley-ephemeris.js` (sampled from JPL Horizons, within about 0.0001 AU). Planets use JPL's approximate orbital elements.
+- `js/orbit.js`: the 3D orbit page. Halley's positions are in `js/halley-ephemeris.js` and the planets' orbits in `js/planet-ephemeris.js`, both sampled from JPL Horizons (within about 0.0001 AU for Halley and 0.0003 AU for the planets).
 - `js/vendor/three.min.js`: the parts of [Three.js](https://threejs.org) 0.188.0 that the orbit page uses, bundled with esbuild (MIT license).
 - `js/stars.js`: the animated star background.
 - `css/style.css`: styles for all pages. `css/orbit.css` adds the orbit page.
