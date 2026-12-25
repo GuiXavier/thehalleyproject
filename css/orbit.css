@@ -338,7 +338,7 @@
 
     /* The scene stays on screen while the controls scroll under it */
     .orbit-page nav {
-        position: static;
+        position: relative;
     }
 
     .orbit-view {

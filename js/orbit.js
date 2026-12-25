@@ -19,39 +19,12 @@ const {
     LineGeometry, LineMaterial
 } = three;
 
-const LANG = document.documentElement.lang === 'pt-BR' ? 'pt-BR' : 'en';
-// In Portuguese only Earth takes the article: "de Vênus", but "da Terra"
-const dePlaneta = planet => (planet === 'Terra' ? 'da Terra' : `de ${planet}`);
-const TEXT = {
-    'en': {
-        play: 'Play', pause: 'Pause',
-        sun: 'Sun', halley: 'Halley',
-        planets: ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'],
-        au: 'AU', km: s => `${s} km`,
-        perihelion: 'At its closest to the Sun.',
-        aphelion: 'At its farthest from the Sun, the turning point of its orbit.',
-        inbound: where => `Heading toward the Sun, ${where}.`,
-        outbound: where => `Heading away from the Sun, ${where}.`,
-        inside: planet => `inside the orbit of ${planet}`,
-        between: (a, b) => `between the orbits of ${a} and ${b}`,
-        beyond: planet => `beyond the orbit of ${planet}`,
-        axis: 'Distance from the Sun', farthest: 'Farthest, 2023', today: 'Today'
-    },
-    'pt-BR': {
-        play: 'Reproduzir', pause: 'Pausar',
-        sun: 'Sol', halley: 'Halley',
-        planets: ['Mercúrio', 'Vênus', 'Terra', 'Marte', 'Júpiter', 'Saturno', 'Urano', 'Netuno'],
-        au: 'UA', km: s => `${s} de km`,
-        perihelion: 'No ponto mais próximo do Sol.',
-        aphelion: 'No ponto mais distante do Sol, onde a órbita dá a volta.',
-        inbound: where => `Aproximando-se do Sol, ${where}.`,
-        outbound: where => `Afastando-se do Sol, ${where}.`,
-        inside: planet => `por dentro da órbita ${dePlaneta(planet)}`,
-        between: (a, b) => `entre as órbitas ${dePlaneta(a)} e ${dePlaneta(b)}`,
-        beyond: planet => `além da órbita ${dePlaneta(planet)}`,
-        axis: 'Distância do Sol', farthest: 'Mais longe, 2023', today: 'Hoje'
-    }
-}[LANG];
+const LANG = document.documentElement.lang;
+// Texts in the page's language, written into the page by build.py
+const pageText = document.getElementById('page-text');
+if (!pageText) document.getElementById('orbit-load-error').hidden = false; // old page saved by the browser: ask to reload
+const TEXT = JSON.parse(pageText.textContent);
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, name) => values[name]);
 
 /* ========== Astronomy ========== */
 
@@ -206,17 +179,17 @@ const speedFormat = new Intl.NumberFormat(LANG, { minimumFractionDigits: 1, maxi
 const kmFormat = new Intl.NumberFormat(LANG, { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 3 });
 
 const distanceText = au => `${auFormat.format(au)} ${TEXT.au}`;
-const kmText = au => TEXT.km(kmFormat.format(au * AU_KM));
+const kmText = au => fill(TEXT.km, { n: kmFormat.format(au * AU_KM) });
 
 function statusText(jd, r, radialVelocity) {
     if (Math.min(Math.abs(jd - PERIHELION_1986), Math.abs(jd - PERIHELION_2061)) < 2) return TEXT.perihelion;
     if (Math.abs(jd - APHELION_2023) < 60) return TEXT.aphelion;
     const inner = PLANETS.findIndex(planet => r < planet.a);
-    const names = TEXT.planets;
-    const where = inner === 0 ? TEXT.inside(names[0])
-        : inner < 0 ? TEXT.beyond(names[names.length - 1])
-            : TEXT.between(names[inner - 1], names[inner]);
-    return radialVelocity < 0 ? TEXT.inbound(where) : TEXT.outbound(where);
+    const names = TEXT['planets-in-orbit-of'];
+    const where = inner === 0 ? fill(TEXT.inside, { a: names[0] })
+        : inner < 0 ? fill(TEXT.beyond, { a: names[names.length - 1] })
+            : fill(TEXT.between, { a: names[inner - 1], b: names[inner] });
+    return fill(radialVelocity < 0 ? TEXT.inbound : TEXT.outbound, { where });
 }
 
 // Screen readers: the slider's text changes at most once a second while time runs,

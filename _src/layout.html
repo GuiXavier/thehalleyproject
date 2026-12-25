@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}">
+    {{keywords-meta}}
+    <!-- Open Graph -->
+    <meta property="og:title" content="{{og-title}}">
+    <meta property="og:description" content="{{og-description}}">
+    <meta property="og:image" content="https://thehalleyproject.org/images/halley.jpg">
+    <meta property="og:url" content="{{page-url}}">
+    <meta property="og:type" content="website">
+
+    <!-- Languages -->
+    <link rel="canonical" href="{{page-url}}">
+    {{alternates}}
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="{{asset:/css/style.css}}">
+    {{head}}
+
+    <!-- Favicons -->
+    <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+
+    <!-- Theme -->
+    <meta name="theme-color" content="#0a0e27">
+</head>
+{{body-open}}
+
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <a href="{{url:index}}" class="nav-logo">The Halley Project</a>
+            <div class="nav-links">
+                <a href="{{url:index}}"{{active:index}}>{{nav-home}}</a>
+                <a href="{{url:about}}"{{active:about}}>{{nav-about}}</a>
+                <a href="{{url:articles/history}}"{{active:articles/history}}>{{nav-history}}</a>
+                <a href="{{url:articles/observation}}"{{active:articles/observation}}>{{nav-observation}}</a>
+                <a href="{{url:orbit}}"{{active:orbit}}>{{nav-orbit}}</a>
+                <details class="lang-menu">
+                    <summary aria-label="{{language-menu}}">{{language-name}}</summary>
+                    <ul>
+                        {{language-links}}
+                    </ul>
+                </details>
+            </div>
+        </div>
+    </nav>
+
+{{content}}
+    <!-- Footer -->
+    <footer>
+        <p>{{footer}}</p>
+        {{footer-extra}}
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{{asset:/js/menu.js}}" defer></script>
+    {{scripts}}
+</body>
+</html>

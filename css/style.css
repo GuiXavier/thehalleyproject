@@ -151,27 +151,72 @@ nav {
     background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
 }
 
-.lang-switch {
+.lang-menu {
+    position: relative;
+}
+
+.lang-menu summary {
     display: flex;
     align-items: center;
     gap: var(--spacing-xs);
     padding: var(--spacing-xs) var(--spacing-sm);
+    color: var(--text-secondary);
+    font-weight: 500;
     background: rgba(30, 58, 138, 0.2);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-full);
+    cursor: pointer;
+    list-style: none;
     transition: all var(--transition-normal);
 }
 
-.lang-switch:hover {
-    background: rgba(30, 58, 138, 0.3);
+.lang-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.lang-menu summary::after {
+    content: '';
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-0.12rem) rotate(45deg);
+}
+
+.lang-menu summary:hover,
+.lang-menu[open] summary {
+    color: var(--accent-cyan);
     border-color: var(--accent-cyan);
 }
 
-.lang-flag {
-    width: 20px;
-    height: 15px;
-    object-fit: cover;
-    border-radius: 2px;
+.lang-menu ul {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 110;
+    min-width: 100%;
+    margin: 0;
+    padding: 0.35rem;
+    list-style: none;
+    background: #111a33;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.lang-menu li a {
+    display: block;
+    padding: 0.55rem 0.9rem;
+    border-radius: 0.5rem;
+    white-space: nowrap;
+}
+
+.lang-menu li a:hover {
+    background: rgba(103, 232, 249, 0.1);
+}
+
+.lang-menu li a[aria-current] {
+    color: var(--text-primary);
+    font-weight: 600;
 }
 
 /* ========== Hero Section ========== */

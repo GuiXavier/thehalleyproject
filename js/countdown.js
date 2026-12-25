@@ -10,43 +10,16 @@
     const CONFIG = {
         // Perihelion time from NASA/JPL Horizons (1P/Halley), rounded to the minute
         targetDate: new Date('2061-07-28T17:16:00Z'),
-        updateInterval: 1000,
-        language: document.documentElement.lang || 'en'
+        updateInterval: 1000
     };
 
-    // Language strings
-    const TRANSLATIONS = {
-        'en': {
-            years: 'Years',
-            days: 'Days',
-            hours: 'Hours',
-            minutes: 'Minutes',
-            seconds: 'Seconds',
-            arrived: "Halley's Comet has arrived!"
-        },
-        'pt-BR': {
-            years: 'Anos',
-            days: 'Dias',
-            hours: 'Horas',
-            minutes: 'Minutos',
-            seconds: 'Segundos',
-            arrived: 'O Cometa Halley chegou!'
-        },
-        'pt': {
-            years: 'Anos',
-            days: 'Dias',
-            hours: 'Horas',
-            minutes: 'Minutos',
-            seconds: 'Segundos',
-            arrived: 'O Cometa Halley chegou!'
-        }
+    // Labels in the page's language, written into the page by build.py
+    // (the English ones cover a page saved by the browser before build.py existed)
+    const pageText = document.getElementById('page-text');
+    const TEXT = pageText ? JSON.parse(pageText.textContent) : {
+        years: 'Years', days: 'Days', hours: 'Hours', minutes: 'Minutes', seconds: 'Seconds',
+        arrived: "Halley's Comet has arrived!"
     };
-
-    // Get translation based on current language
-    function getTranslation(key) {
-        const lang = CONFIG.language;
-        return (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) || TRANSLATIONS['en'][key];
-    }
 
     // Same date and time as the target, a given number of years earlier (UTC)
     function yearsBeforeTarget(years) {
@@ -117,7 +90,7 @@
             
             const labelDiv = document.createElement('div');
             labelDiv.className = 'countdown-label-unit';
-            labelDiv.textContent = getTranslation(unit);
+            labelDiv.textContent = TEXT[unit];
             
             unitDiv.appendChild(valueDiv);
             unitDiv.appendChild(labelDiv);
@@ -134,7 +107,7 @@
         if (time.isArrived) {
             const container = document.getElementById('countdown');
             if (container) {
-                container.innerHTML = `<div class="countdown-arrived">${getTranslation('arrived')}</div>`;
+                container.innerHTML = `<div class="countdown-arrived">${TEXT.arrived}</div>`;
             }
             return false; // Stop updating
         }

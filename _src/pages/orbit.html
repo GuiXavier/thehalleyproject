@@ -1,0 +1,63 @@
+    <main>
+        <section class="orbit" aria-label="{{halleys-comet-orbit}}">
+            <div class="orbit-view">
+                <div class="orbit-stage" id="orbit-stage">
+                    <div class="orbit-labels" id="orbit-labels" aria-hidden="true"></div>
+                    <p class="orbit-message" id="orbit-error" hidden>{{this-browser-could-not-start}}</p>
+                    <p class="orbit-message" id="orbit-load-error" hidden>{{the-page-could-not-finish}}</p>
+                    <noscript><p class="orbit-message">{{the-3d-view-needs-javascript}}</p></noscript>
+                </div>
+
+                <div class="orbit-heading">
+                    <h1>{{halleys-comet-orbit}}</h1>
+                    <div class="orbit-readout" id="orbit-readout" hidden>
+                        <p class="orbit-date" id="orbit-date"></p>
+                        <p class="orbit-status" id="orbit-status"></p>
+                        <dl class="orbit-facts">
+                            <div><dt>{{distance-from-the-sun}}</dt><dd><span id="orbit-sun"></span> <small id="orbit-sun-km"></small></dd></div>
+                            <div><dt>{{distance-from-earth}}</dt><dd><span id="orbit-earth"></span> <small id="orbit-earth-km"></small></dd></div>
+                            <div><dt>{{speed}}</dt><dd id="orbit-speed"></dd></div>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="orbit-views" role="group" aria-label="{{view}}" hidden>
+                    <button type="button" data-view="whole" aria-pressed="true">{{whole-orbit}}</button>
+                    <button type="button" data-view="inner" aria-pressed="false">{{inner-planets}}</button>
+                    <button type="button" data-view="comet" aria-pressed="false">{{beside-the-comet}}</button>
+                </div>
+            </div>
+
+            <p class="sr-only" id="orbit-live" role="status"></p>
+
+            <div class="orbit-panel" id="orbit-panel" hidden>
+                <div class="orbit-timeline">
+                    <canvas id="orbit-curve" aria-hidden="true"></canvas>
+                    <label for="orbit-range">{{distance-from-the-sun-over}}</label>
+                    <input type="range" id="orbit-range" min="0" max="28000" step="1">
+                </div>
+                <div class="orbit-controls">
+                    <button type="button" class="orbit-play" id="orbit-play"><span id="orbit-play-text">{{play}}</span></button>
+                    <button type="button" id="orbit-today">{{today}}</button>
+                    <button type="button" id="orbit-2061">{{watch-the-2061-return}}</button>
+                    <fieldset class="orbit-rates">
+                        <legend>{{playback-speed}}</legend>
+                        <label><input type="radio" name="orbit-rate" value="7"><span>{{1-week-s}}</span></label>
+                        <label><input type="radio" name="orbit-rate" value="91"><span>{{3-months-s}}</span></label>
+                        <label><input type="radio" name="orbit-rate" value="730" checked><span>{{2-years-s}}</span></label>
+                    </fieldset>
+                </div>
+            </div>
+        </section>
+
+        <article class="orbit-notes">
+        <h2>{{how-to-read-this-view}}</h2>
+        <p>{{drag-to-rotate-and-scroll}}</p>
+        <h2>{{why-it-spends-so-long}}</h2>
+        <p>{{halleys-orbit-is-a-long}}</p>
+        <h2>{{what-is-to-scale}}</h2>
+        <p>{{positions-and-orbits-are-to}}</p>
+        <h2>{{where-the-data-comes-from}}</h2>
+        <p>{{the-positions-of-halley-and}}</p>
+        </article>
+    </main>
